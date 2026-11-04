@@ -42,6 +42,9 @@ try {
 
   r = render(repo, '--check');
   t('fresh render has no drift', r.status === 0, r.stderr);
+  const cfg = JSON.parse(readFileSync(join(repo, '.claude/hooks/kit-config.json'), 'utf-8'));
+  const keys = Object.keys(cfg.generated).filter((k) => !['.claude/hooks/kit-config.json', '.claude/kit.lock.json'].includes(k));
+  t('generated map is in sorted order (same on every OS)', keys.join('|') === [...keys].sort().join('|'));
 
   appendFileSync(join(repo, '.claude/agents/demo-writer.md'), '\nhand edit\n');
   r = render(repo, '--check');

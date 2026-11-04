@@ -117,10 +117,10 @@ for (const a of agents) {
 
 // ── Skills: the kit's own, verbatim; then the framework's
 function walk(dir) {
-  return readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
+  return readdirSync(dir).sort().flatMap((f) => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 }
 const skillDir = join(REPO, 'kit', 'skills');
-const kitSkills = existsSync(skillDir) ? readdirSync(skillDir) : [];
+const kitSkills = existsSync(skillDir) ? readdirSync(skillDir).sort() : [];
 for (const s of [...kitSkills, 'model-policy', 'docs-standard', 'svg-diagram-craft']) {
   if (external.skills.includes(s)) fail(`skill "${s}" is listed as external in kit.json and also provided by the kit or framework`);
 }
@@ -135,7 +135,7 @@ for (const s of ['model-policy', ...(kit.docs ? ['docs-standard', 'svg-diagram-c
 
 // ── Commands: the kit's own on the dispatch tier; then the framework's
 const cmdDir = join(REPO, 'kit', 'commands');
-const kitCmds = existsSync(cmdDir) ? readdirSync(cmdDir).filter((f) => f.endsWith('.md')) : [];
+const kitCmds = existsSync(cmdDir) ? readdirSync(cmdDir).filter((f) => f.endsWith('.md')).sort() : [];
 for (const f of kitCmds) {
   const src = `kit/commands/${f}`;
   const text = readText(join(cmdDir, f));
@@ -148,7 +148,7 @@ if (agentFor('docs-writer') && kit.docs && !kitCmds.includes('doc.md')) {
 
 // ── Hooks, their config, and shipped checks
 const shebangHeader = (text) => text.replace(/^(#!.*\n)?/, (m) => `${m}// ${header.slice(2)}\n`);
-for (const f of readdirSync(join(FW, 'hooks'))) {
+for (const f of readdirSync(join(FW, 'hooks')).sort()) {
   emit(`.claude/hooks/${f}`, shebangHeader(readText(join(FW, 'hooks', f))), `ajch_agent_framework/hooks/${f}`);
 }
 if (kit.docs) {
@@ -162,7 +162,10 @@ const protectedRules = [
   ...external.agents.map((a) => ({ pattern: `/\\.claude/agents/${esc(a)}\\.md$`, reason: `synced from ${external.from}: edit it there and re-sync` })),
   ...(external.skills.length ? [{ pattern: `/\\.claude/skills/(${external.skills.map(esc).join('|')})/`, reason: `synced from ${external.from}: edit it there and re-sync` }] : []),
 ];
-const generated = Object.fromEntries([...out].map(([p, v]) => [p, v.source]));
+// Sorted everywhere: directory order differs between Windows and Linux, and the
+// lock must be byte-identical on both.
+const byPath = () => [...out].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+const generated = Object.fromEntries(byPath().map(([p, v]) => [p, v.source]));
 generated['.claude/hooks/kit-config.json'] = 'kit.json';
 generated['.claude/kit.lock.json'] = 'kit.json';
 emit('.claude/hooks/kit-config.json', JSON.stringify({
@@ -183,7 +186,7 @@ if (existsSync(claudeMd) && readText(claudeMd).includes(START)) {
 
 // ── Lock
 const lockPath = join(REPO, '.claude', 'kit.lock.json');
-const files = Object.fromEntries([...out].sort().map(([p, v]) => [p, { sha: sha(v.content), source: v.source }]));
+const files = Object.fromEntries(byPath().map(([p, v]) => [p, { sha: sha(v.content), source: v.source }]));
 emit('.claude/kit.lock.json', JSON.stringify({ framework: version, vertical: vertical.key, files }, null, 2) + '\n', 'kit.json');
 
 // ── Write or check

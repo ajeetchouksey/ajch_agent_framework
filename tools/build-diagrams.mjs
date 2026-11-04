@@ -26,7 +26,7 @@ const preview = pi >= 0 ? resolve(args[pi + 1]) : null;
 const only = args.filter((a, i) => !a.startsWith('--') && i !== pi + 1);
 
 if (!existsSync(SRC)) { if (!quiet) console.log('diagrams: no docs/diagrams/src/'); process.exit(0); }
-const names = readdirSync(SRC).filter((f) => f.endsWith('.mjs')).map((f) => f.replace(/\.mjs$/, '')).filter((n) => !only.length || only.includes(n));
+const names = readdirSync(SRC).filter((f) => f.endsWith('.mjs')).sort().map((f) => f.replace(/\.mjs$/, '')).filter((n) => !only.length || only.includes(n));
 
 const problems = [];
 const built = [];

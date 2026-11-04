@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — 2026-11-04
+
+- Fix: render output is byte-identical on Windows and Linux. Directory listings
+  are sorted everywhere, so `kit-config.json` and `kit.lock.json` no longer
+  depend on the filesystem's order (CI on Linux reported drift for a kit
+  rendered on Windows).
+
 ## 0.2.0 — 2026-11-04
 
 Docs diagrams are rich, professional SVGs instead of Mermaid.
