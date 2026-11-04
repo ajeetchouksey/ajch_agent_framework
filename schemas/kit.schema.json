@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ajeetchouksey/ajch_agent_framework/schemas/kit.schema.json",
+  "title": "Vertical agent kit config (kit.json)",
+  "type": "object",
+  "required": ["framework", "vertical"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "framework": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "ajch_agent_framework version this kit renders with. Must equal the checkout's package.json version." },
+    "vertical": {
+      "type": "object",
+      "required": ["key", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "key": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Vertical key; also sets the <KEY>_ROOT env var for checks." },
+        "name": { "type": "string", "description": "Display name used in generated agents, skills and commands." },
+        "contentRoot": { "type": "string", "description": "Where this vertical's learner content lives." }
+      }
+    },
+    "external": {
+      "type": "object",
+      "description": "Files synced into .claude/ from another repo. Never generated; the guard blocks hand edits.",
+      "additionalProperties": false,
+      "properties": {
+        "from": { "type": "string" },
+        "agents": { "type": "array", "items": { "type": "string" } },
+        "skills": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "protected": {
+      "type": "array",
+      "description": "Extra read-only paths, as regexes matched against the forward-slash file path.",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "reason"],
+        "additionalProperties": false,
+        "properties": { "pattern": { "type": "string" }, "reason": { "type": "string" } }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "Scripts the PostToolUse hook runs after a write whose path matches.",
+      "items": {
+        "type": "object",
+        "required": ["match", "run"],
+        "additionalProperties": false,
+        "properties": {
+          "match": { "type": "string", "description": "Regex matched against the forward-slash file path." },
+          "run": { "type": "array", "items": { "type": "string" }, "description": "Repo-relative script paths, run with node and --quiet." }
+        }
+      }
+    },
+    "docs": {
+      "type": "object",
+      "description": "Enables the docs-standard skill, /doc and scripts/check-docs.mjs.",
+      "required": ["owner", "order"],
+      "additionalProperties": false,
+      "properties": {
+        "owner": { "type": "string" },
+        "skills": { "type": "array", "items": { "type": "string" }, "description": "Extra skills the docs writer reads." },
+        "order": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file", "answers"],
+            "additionalProperties": false,
+            "properties": {
+              "file": { "type": "string", "pattern": "^\\d\\d-[a-z0-9-]+\\.md$" },
+              "answers": { "type": "string" },
+              "dependsOn": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

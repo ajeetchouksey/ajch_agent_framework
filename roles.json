@@ -1,0 +1,57 @@
+{
+  "$comment": "Roles a vertical's agents can take. Each role fixes the tier (model and effort) and the turn cap; an agent may override tier, effort or maxTurns only with evidence.",
+  "lead": {
+    "tier": "plan",
+    "maxTurns": 60,
+    "spawnsKit": true,
+    "append": "roles/lead-append.mjs",
+    "does": "Plans the work, routes each part to one specialist, runs the gates, reports. Never writes files."
+  },
+  "reviewer": {
+    "tier": "judge",
+    "maxTurns": 30,
+    "does": "Blind quality gate: PASS or a numbered fix list. Read-only."
+  },
+  "author": {
+    "tier": "author",
+    "maxTurns": 40,
+    "does": "Writes the vertical's content to its standard."
+  },
+  "engineer": {
+    "tier": "build",
+    "maxTurns": 80,
+    "does": "Builds screens, routes or services and their tests."
+  },
+  "designer": {
+    "tier": "build",
+    "maxTurns": 40,
+    "does": "Prototypes and reviews screens and flows."
+  },
+  "analyst": {
+    "tier": "build",
+    "maxTurns": 30,
+    "does": "Metrics, research and go-to-market analysis."
+  },
+  "calibrator": {
+    "tier": "build",
+    "maxTurns": 60,
+    "does": "Runs pilots that compare models or prompts against a human bar."
+  },
+  "docs-writer": {
+    "tier": "build",
+    "maxTurns": 40,
+    "body": "roles/docs-writer.mjs",
+    "tools": "Read, Write, Edit, Grep, Glob, Bash, mcp__claude_ai_Claude_Docs__export, mcp__claude_ai_Claude_Docs__read",
+    "does": "Writes and imports the planning docs in docs/."
+  },
+  "publisher": {
+    "tier": "mechanical",
+    "maxTurns": 20,
+    "does": "Catalogue, version, changelog and release PR."
+  },
+  "qa": {
+    "tier": "mechanical",
+    "maxTurns": 40,
+    "does": "Runs validators, smoke tests and acceptance checks; reports with evidence."
+  }
+}

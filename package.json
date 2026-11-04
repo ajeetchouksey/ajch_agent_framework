@@ -1,0 +1,14 @@
+{
+  "name": "ajch_agent_framework",
+  "version": "0.2.0",
+  "private": true,
+  "description": "AaryaAI's agent framework: role-based Claude Code agent kits with tiered models, shared skills, hooks and checks, rendered into each vertical repo.",
+  "type": "module",
+  "bin": {
+    "kit-render": "bin/render.mjs",
+    "kit-new-vertical": "bin/new-vertical.mjs"
+  },
+  "scripts": {
+    "test": "node test/run.mjs"
+  }
+}

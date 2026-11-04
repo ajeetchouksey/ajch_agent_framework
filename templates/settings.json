@@ -1,0 +1,37 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-protected.mjs\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate-on-write.mjs\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(node scripts/kit.mjs:*)",
+      "Bash(node scripts/check-docs.mjs:*)",
+      "Bash(npm run kit)",
+      "Bash(npm run kit:check)",
+      "Bash(npm run docs)",
+      "Bash(node scripts/build-diagrams.mjs:*)",
+      "Bash(npm run diagrams)"
+    ]
+  }
+}

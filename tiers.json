@@ -1,0 +1,39 @@
+{
+  "$comment": "The one place model IDs live. Change a model here, bump the framework version, re-render every vertical.",
+  "models": {
+    "opus": "claude-opus-5-5",
+    "sonnet": "claude-sonnet-5-5",
+    "haiku": "claude-haiku-5-5"
+  },
+  "ladder": ["haiku", "sonnet", "opus"],
+  "tiers": {
+    "plan": {
+      "model": "opus",
+      "effort": "high",
+      "use": "Planning and orchestration: one run steers many downstream runs, so a bad plan is the costliest error. Runs rarely, few tokens."
+    },
+    "judge": {
+      "model": "opus",
+      "effort": "high",
+      "use": "Quality gates: a false PASS ships a defect that is expensive to find later. Reads, never writes."
+    },
+    "author": {
+      "model": "sonnet",
+      "effort": "high",
+      "use": "Writing the product itself (content learners read). Volume work behind a judge and deterministic checks."
+    },
+    "build": {
+      "model": "sonnet",
+      "effort": "medium",
+      "use": "Code, UX, docs, analysis and calibration: volume work verified afterwards by QA, validators or a judge."
+    },
+    "mechanical": {
+      "model": "haiku",
+      "use": "Running scripts, packaging, releasing and test execution, where scripts decide pass or fail."
+    },
+    "dispatch": {
+      "model": "haiku",
+      "use": "Slash commands: they hand work to a pinned agent and relay its report."
+    }
+  }
+}
