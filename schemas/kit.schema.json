@@ -28,6 +28,16 @@
         "skills": { "type": "array", "items": { "type": "string" } }
       }
     },
+    "shared": {
+      "type": "object",
+      "description": "Agents, skills and checks this kit takes from ajch_agent_framework. Rendered like the kit's own files. A repo's rules for a shared agent go in kit/addenda/<agent>.md.",
+      "additionalProperties": false,
+      "properties": {
+        "agents": { "type": "array", "items": { "enum": ["appsec-engineer", "qa-engineer"] } },
+        "skills": { "type": "array", "items": { "enum": ["vertical-pipeline", "mermaid-diagram-craft"] } },
+        "checks": { "type": "array", "items": { "enum": ["validate-content"] } }
+      }
+    },
     "protected": {
       "type": "array",
       "description": "Extra read-only paths, as regexes matched against the forward-slash file path.",

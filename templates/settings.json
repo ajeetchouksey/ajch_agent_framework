@@ -26,6 +26,8 @@
   "permissions": {
     "allow": [
       "Bash(node scripts/kit.mjs:*)",
+      "Bash(node scripts/validate-content.mjs:*)",
+      "Bash(npm run check)",
       "Bash(node scripts/check-docs.mjs:*)",
       "Bash(npm run kit)",
       "Bash(npm run kit:check)",

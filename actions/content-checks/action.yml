@@ -1,0 +1,18 @@
+name: AaryaAI content checks
+description: >
+  The automatic checks every AaryaAI content repo runs on a pull request: the
+  agent kit matches its sources, then the content is valid. Check out the repo
+  first. Pin this action to the framework version in kit.json; the first check
+  fails if they differ.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '22'
+    - name: Agent kit and shared scripts match their sources
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/../../bin/render.mjs" "$GITHUB_WORKSPACE" --check
+    - name: Content is valid
+      shell: bash
+      run: node scripts/validate-content.mjs

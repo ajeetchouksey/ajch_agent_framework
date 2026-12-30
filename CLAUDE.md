@@ -15,6 +15,8 @@ vertical repos. Read `README.md` first.
 | `roles.json` | Role → tier, turn cap, default tools, shared body or appended section |
 | `roles/*.mjs` | Shared agent bodies and sections (functions of the render context) |
 | `skills/*.mjs`, `commands/*.mjs` | Framework skills and commands, rendered per vertical |
+| `shared/` | Agents and skills a vertical opts into with `kit.json` → `shared` |
+| `actions/content-checks/` | The GitHub action content repos run on every pull request |
 | `hooks/`, `checks/` | Copied into each vertical; configured by the generated `kit-config.json` |
 | `tools/` | Diagram kit and builder, copied into verticals with docs as `scripts/` |
 | `docs/diagrams/` | This repo's own diagrams (`node tools/build-diagrams.mjs`) |

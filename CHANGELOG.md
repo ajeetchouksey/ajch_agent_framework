@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0 — 2026-12-30
+
+The framework now holds AaryaAI's whole path from idea to release, not only agents.
+
+- New `sdlc` skill in every kit: seven steps from issue to live page, what ends
+  each step, and that only a person approves, merges or publishes. Every lead
+  is told to follow it.
+- Shared agents, skills and checks, chosen in `kit.json` → `shared`:
+  `appsec-engineer`, `qa-engineer`, `vertical-pipeline`, `mermaid-diagram-craft`
+  and `validate-content`. They replace the copies synced from ajch_platform. A
+  repo's own security rules go in `kit/addenda/appsec-engineer.md`.
+- `appsec-engineer` stays on Sonnet at high effort, as in ajch_platform, so it
+  overrides the reviewer role's tier.
+- One content validator, based on ajch_platform's, with the rules of the blog,
+  use case, HOL lab and SkillUp copies. With no arguments it checks the whole
+  content folder, so the write hook works. New for use cases: the file name
+  must match the id, and industry and pattern ids must exist. A related link to
+  a missing case is a warning.
+- `actions/content-checks`: a GitHub action that runs the drift check and the
+  validator, so every content repo has the same pull request checks.
+- This repo gets CI, code owners and automatic version tags. The tests also
+  upgrade a copy of Role Prep to the new version.
+- `new-vertical` scaffolds the shared security agent, validator and workflow.
+
+Upgrading: set `framework` to `0.3.0` and run `npm run kit`. `shared` is optional.
+
 ## 0.2.1 — 2026-11-04
 
 - Fix: render output is byte-identical on Windows and Linux. Directory listings

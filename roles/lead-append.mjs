@@ -1,5 +1,11 @@
-// Appended to every `lead` agent: the model and cost rules the lead enforces.
-export default ({ ladder }) => `## Models and cost
+// Appended to every `lead` agent: the shared process, and the model and cost rules the lead enforces.
+export default ({ ladder }) => `## Process
+
+Read \`.claude/skills/sdlc/SKILL.md\` before planning. Every change follows its
+seven steps: work starts from a GitHub issue, and only a person approves,
+merges or publishes. End your report with its report block.
+
+## Models and cost
 
 Each specialist's model, effort and turn cap come from its role (see the
 \`model-policy\` skill). They are the cheapest tier that meets the gate. Keep them.
