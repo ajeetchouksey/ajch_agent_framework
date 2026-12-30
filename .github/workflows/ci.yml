@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ajch_agent_framework
+      # The tests also upgrade a real vertical to this version, in a temp copy.
+      - uses: actions/checkout@v4
+        with:
+          repository: ajeetchouksey/ajch_role_prep
+          path: ajch_role_prep
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+        working-directory: ajch_agent_framework

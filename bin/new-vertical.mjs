@@ -6,7 +6,8 @@
  *
  * Writes kit.json, a starter team in kit/agents/ (lead, writer, reviewer,
  * publisher, QA, docs writer), a content-standard skill stub, starter
- * commands, scripts/kit.mjs, .claude/settings.json (hooks) and a CLAUDE.md
+ * commands, scripts/kit.mjs, .claude/settings.json (hooks), the content checks
+ * workflow and a CLAUDE.md
  * with the generated agents block. Never overwrites an existing file. Then run
  * `npm run kit` in the repo to render .claude/.
  */
@@ -43,9 +44,13 @@ put('kit.json', JSON.stringify({
   $schema: '../ajch_agent_framework/schemas/kit.schema.json',
   framework: version,
   vertical: { key, name, contentRoot },
-  external: { from: 'ajch_platform', agents: ['appsec-engineer'], skills: ['platform-vocabulary'] },
+  shared: { agents: ['appsec-engineer'], checks: ['validate-content'] },
+  external: { from: 'ajch_platform', skills: ['platform-vocabulary'] },
   protected: [],
-  checks: [{ match: '/docs/[^/]+\\.md$', run: ['scripts/check-docs.mjs'] }],
+  checks: [
+    { match: `/${contentRoot}/.*\\.(json|md)$`, run: ['scripts/validate-content.mjs'] },
+    { match: '/docs/[^/]+\\.md$', run: ['scripts/check-docs.mjs'] },
+  ],
   docs: {
     owner: 'Ajeet Chouksey',
     skills: ['platform-vocabulary'],
@@ -173,6 +178,10 @@ should fail. Every rule a script can check should also be a check in
 \`kit.json\` → \`checks\`, so the paid reviewer only judges what scripts can't.
 `);
 
+put('kit/addenda/appsec-engineer.md', `- Every file is inside \`${contentRoot}/\`.
+- Add here: the required fields and allowed values of ${name}'s content files.
+`);
+
 put('kit/commands/review.md', `---
 description: Blind quality review of ${name} content
 argument-hint: <path to the content file>
@@ -195,6 +204,23 @@ Use the \`${key}-qa\` agent and return its report.
 
 put('scripts/kit.mjs', readFileSync(join(FW, 'templates', 'kit.mjs'), 'utf-8'));
 put('.claude/settings.json', readFileSync(join(FW, 'templates', 'settings.json'), 'utf-8'));
+put('.github/workflows/validate-content.yml', `name: Validate content
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ajeetchouksey/ajch_agent_framework/actions/content-checks@v${version}
+`);
 put('CLAUDE.md', `# CLAUDE.md
 
 ## What this is
@@ -221,13 +247,13 @@ const pkgPath = join(REPO, 'package.json');
 if (!existsSync(pkgPath)) {
   put('package.json', JSON.stringify({
     name: REPO.split(/[\\/]/).pop(), version: '0.1.0', private: true, type: 'module',
-    scripts: { kit: 'node scripts/kit.mjs', 'kit:check': 'node scripts/kit.mjs --check', docs: 'node scripts/check-docs.mjs', diagrams: 'node scripts/build-diagrams.mjs' },
+    scripts: { check: 'node scripts/validate-content.mjs', kit: 'node scripts/kit.mjs', 'kit:check': 'node scripts/kit.mjs --check', docs: 'node scripts/check-docs.mjs', diagrams: 'node scripts/build-diagrams.mjs' },
   }, null, 2) + '\n');
 } else {
-  skipped.push('package.json (add scripts: kit, kit:check, docs, diagrams)');
+  skipped.push('package.json (add scripts: check, kit, kit:check, docs, diagrams)');
 }
 
 console.log(`✓ scaffolded ${name} (${key}) in ${REPO}`);
 for (const w of written) console.log(`  + ${w}`);
 for (const s of skipped) console.log(`  = ${s} (exists, left alone)`);
-console.log(`Next: cd ${REPO} && npm run kit. Add "${key}" to ajch_platform's sync-vertical-agents.mjs so appsec-engineer and platform-vocabulary sync in.`);
+console.log(`Next: cd ${REPO} && npm run kit. Add "${key}" to ajch_platform's sync-vertical-agents.mjs so platform-vocabulary syncs in.`);
